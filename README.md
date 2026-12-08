@@ -1,10 +1,29 @@
-# Xbox Series Theme
+# ⚠️ LEGACY — Xbox Series Theme has moved
+
+> [!CAUTION]
+> **This repository is legacy and no longer developed.**
+>
+> The Xbox Series dashboard is now its own **standalone app**, and no longer a Playnite theme and extension.
+>
+> ## 👉 [snrgarb/xbox-series-dashboard](https://github.com/snrgarb/xbox-series-dashboard) 👈
+>
+> Go there for new releases, downloads, issues and development. This repo stays up for reference only:
+> no new features or fixes will land here.
+
+---
+
+## Legacy: the Playnite theme
+
+Everything below describes the old Playnite theme and extension, kept for reference.
 
 The Xbox Series Theme makes Playnite 10 look and work like the Xbox Series X|S dashboard. Use it on a TV PC with an Xbox controller.
 
-## Downloads
+## Downloads (legacy)
 
-**[Get the latest release](https://github.com/snrgarb/xbox-series-theme/releases/latest)**: the theme, the extension and the Boot shell, in one release. The table below links the newest build, which is a pre-release until it has proved itself and can be ahead of the latest release.
+> [!WARNING]
+> These are the last builds of the legacy Playnite theme. For the current app, see [snrgarb/xbox-series-dashboard](https://github.com/snrgarb/xbox-series-dashboard).
+
+**[Get the latest legacy release](https://github.com/snrgarb/xbox-series-theme/releases/latest)**: the theme, the extension and the Boot shell, in one release. The table below links the newest build, which is a pre-release until it has proved itself and can be ahead of the latest release.
 
 | Component | Version | Released | Download |
 |---|---|---|---|
