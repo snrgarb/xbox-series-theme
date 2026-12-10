@@ -26,6 +26,18 @@ namespace XboxSeries.Extension
 
         private static readonly string[] PictureExtensions = { ".png", ".jpg", ".jpeg", ".gif", ".bmp" };
 
+        /// <summary>
+        /// The sizes Windows records the account picture in under AccountPicture, biggest first. It writes all of them
+        /// when the picture is set, each a resize of the one the user gave, so the biggest is the most there is to have.
+        /// </summary>
+        private static readonly string[] PictureSizes =
+        {
+            "Image1080", "Image448", "Image424", "Image240", "Image208", "Image192",
+        };
+
+        /// <summary>Windows' own default user pictures, bigger first: user.png is 448 px, user-192.png is 192.</summary>
+        private static readonly string[] DefaultPictures = { "user.png", "user-192.png" };
+
         private readonly string gamerpicsFolder;
         private readonly PopularGamerpics popular;
         private readonly Lazy<string> realName = new Lazy<string>(ReadRealName);
@@ -87,8 +99,9 @@ namespace XboxSeries.Extension
             e is IOException || e is UnauthorizedAccessException || e is SecurityException || e is ArgumentException || e is NotSupportedException;
 
         /// <summary>
-        /// The account picture at 192 px, which Windows records per user under AccountPicture; Windows' default user
-        /// picture for a user who never set one.
+        /// The account picture, as large as Windows kept it: Who's playing today? draws it 380 round and the
+        /// Personalisation pane 120, so 192 px, the one size this used to read, was never enough for either.
+        /// Windows' own default user picture for a user who never set one, the larger of the two it ships.
         /// </summary>
         public string Picture
         {
@@ -99,7 +112,8 @@ namespace XboxSeries.Extension
                     var sid = WindowsIdentity.GetCurrent().User?.Value;
                     using (var key = Registry.LocalMachine.OpenSubKey($@"SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\{sid}"))
                     {
-                        if (key?.GetValue("Image192") is string picture && File.Exists(picture))
+                        var picture = Largest(key);
+                        if (picture != null)
                         {
                             return picture;
                         }
@@ -110,11 +124,44 @@ namespace XboxSeries.Extension
                     logger.Warn(e, "Couldn't read the Windows account picture");
                 }
 
-                var fallback = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                    @"Microsoft\User Account Pictures\user-192.png");
-                return File.Exists(fallback) ? fallback : null;
+                return DefaultPicture();
             }
+        }
+
+        /// <summary>
+        /// The biggest picture <paramref name="key"/> names that is on disk; null with no key, none named, or none of
+        /// them still there. Windows writes every size when the picture is set, but an upgrade or a roaming profile
+        /// can leave some behind, so each is looked for rather than trusted.
+        /// </summary>
+        private static string Largest(RegistryKey key)
+        {
+            foreach (var size in PictureSizes)
+            {
+                if (key?.GetValue(size) is string picture && File.Exists(picture))
+                {
+                    return picture;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>The bigger of Windows' own default user pictures that is there; null if neither is.</summary>
+        private static string DefaultPicture()
+        {
+            var folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                @"Microsoft\User Account Pictures");
+            foreach (var name in DefaultPictures)
+            {
+                var picture = Path.Combine(folder, name);
+                if (File.Exists(picture))
+                {
+                    return picture;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>This PC's own full name for the user, else the domain's display name; empty on any failure, never throwing.</summary>
